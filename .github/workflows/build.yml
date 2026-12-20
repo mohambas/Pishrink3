@@ -1,0 +1,42 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  core-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -A x64
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Real ext4 integration test
+        shell: pwsh
+        run: ./scripts/windows-integration-test.ps1
+      - name: Stage application
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item build/Release/PishrinkNative.exe out/
+          Copy-Item build/Release/PishrinkNative.Cli.exe out/
+          Copy-Item README.md,LICENSE,THIRD_PARTY_NOTICES.md out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PishrinkNative-windows-x64-app
+          path: out

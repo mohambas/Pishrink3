@@ -1,0 +1,9 @@
+/build/
+/out/
+*.img
+*.img.gz
+*.img.xz
+*.log
+*.e2undo
+.vs/
+.idea/
